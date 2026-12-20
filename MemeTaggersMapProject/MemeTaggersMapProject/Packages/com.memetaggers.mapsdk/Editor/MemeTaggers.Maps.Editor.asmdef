@@ -1,0 +1,14 @@
+{
+    "name": "MemeTaggers.Maps.Editor",
+    "rootNamespace": "MemeTaggers.Maps.Editor",
+    "references": ["MemeTaggers.Maps"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
