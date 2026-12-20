@@ -48,7 +48,7 @@ Open **MemeTaggers Map SDK > Map Builder**.
 1. **Checks:** fix any red errors. Yellow warnings are performance tips; read them.
 2. **Build Map** makes `MapBuilds/<name>/<name>_<version>.zip` in your project folder. The first build for Android can take a few minutes.
 3. **Upload:**
-   1. Sign in on mod.io. Open **https://mod.io/me/access** (or test.mod.io/me/access if the game is still on the test server). Under *OAuth 2 Management*, create an access token with **read + write**.
+   1. Sign in on mod.io. Open **https://mod.io/me/access**. Under *OAuth 2 Management*, create an access token with **read + write**.
    2. Paste the token into **Access token**. It's saved on your PC only, never in the project or the map. Don't share it.
    3. Click **Build + Upload**. The first upload creates the map on mod.io and remembers its ID in the Map Descriptor. Later uploads update the same map.
 4. mod.io scans new files before they can be downloaded. That takes a few minutes, then the map shows up in the game's **MAPS** menu.

@@ -18,7 +18,7 @@ namespace MemeTaggers.Maps
         [Tooltip("Your game's read-only API key (game admin page > API Access).")]
         public string apiKey = "";
         [Tooltip("Use test.mod.io instead of mod.io (needs a game ID and key from test.mod.io).")]
-        public bool useTestEnvironment = true;
+        public bool useTestEnvironment = false;
 
         [Tooltip("Optional: a tag your game defines on mod.io for maps. Uploads get it and the game only lists mods with it.")]
         public string mapTag = "";

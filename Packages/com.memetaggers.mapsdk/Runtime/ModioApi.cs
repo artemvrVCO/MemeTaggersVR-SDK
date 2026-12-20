@@ -44,6 +44,15 @@ namespace MemeTaggers.Maps
         public ModioModfile modfile;
     }
 
+    [Serializable] public class ModioTermsLink { public string text; public string url; public bool required; }
+    [Serializable] public class ModioTermsLinks { public ModioTermsLink website; public ModioTermsLink terms; public ModioTermsLink privacy; public ModioTermsLink manage; }
+    [Serializable] public class ModioTermsButton { public string text; }
+    [Serializable] public class ModioTermsButtons { public ModioTermsButton agree; public ModioTermsButton disagree; }
+    /// <summary>What to show players before signing them in (mod.io requires their agreement).</summary>
+    [Serializable] public class ModioTerms { public string plaintext; public ModioTermsButtons buttons; public ModioTermsLinks links; }
+    [Serializable] public class ModioAccessToken { public int code; public string access_token; public long date_expires; }
+    [Serializable] public class ModioMessage { public int code; public string message; }
+
     [Serializable] public class ModioModList { public ModioMod[] data; public int result_count; public int result_offset; public int result_total; }
 #pragma warning disable 0649 // filled in by JsonUtility
     [Serializable] class ModioErrorBody { public int code; public int error_ref; public string message; }
@@ -98,12 +107,14 @@ namespace MemeTaggers.Maps
             Get<ModioModfile>($"{GameUrl}/mods/{modId}/files/{fileId}?{Key}", null);
 
         /// <summary>Download a file to disk with progress (0..1).</summary>
-        public static async Task DownloadFile(string url, string path, Action<float> progress)
+        public static async Task DownloadFile(string url, string path, Action<float> progress, string token = null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             using (var req = new UnityWebRequest(url, UnityWebRequest.kHttpVerbGET))
             {
                 req.downloadHandler = new DownloadHandlerFile(path) { removeFileOnAbort = true };
+                // A signed-in player's token lets downloads work while the game is still hidden on mod.io.
+                if (!string.IsNullOrEmpty(token)) req.SetRequestHeader("Authorization", "Bearer " + token.Trim());
                 await Send(req, progress, false);
                 if (req.result != UnityWebRequest.Result.Success)
                     throw new ModioException(req.responseCode, $"Download failed: {req.error}");
@@ -118,6 +129,31 @@ namespace MemeTaggers.Maps
                 return req.result == UnityWebRequest.Result.Success ? DownloadHandlerTexture.GetContent(req) : null;
             }
         }
+
+        // ------------------------------------------------------------ player sign-in (email code)
+
+        /// <summary>Terms text, buttons and links to show before signing a player in.</summary>
+        public Task<ModioTerms> GetTerms() => Get<ModioTerms>($"{_settings.ApiBase}/authenticate/terms?{Key}", null);
+
+        /// <summary>Emails a 5-digit security code to the player.</summary>
+        public Task<ModioMessage> RequestEmailCode(string email)
+        {
+            var form = new WWWForm();
+            form.AddField("email", email.Trim());
+            return PostForm<ModioMessage>($"{_settings.ApiBase}/oauth/emailrequest?{Key}", form);
+        }
+
+        /// <summary>Swaps the emailed code for an access token (valid for up to a year).</summary>
+        public Task<ModioAccessToken> ExchangeEmailCode(string email, string securityCode)
+        {
+            var form = new WWWForm();
+            form.AddField("security_code", securityCode.Trim());
+            if (!string.IsNullOrWhiteSpace(email)) form.AddField("email", email.Trim());
+            return PostForm<ModioAccessToken>($"{_settings.ApiBase}/oauth/emailexchange?{Key}", form);
+        }
+
+        /// <summary>The signed-in player's profile.</summary>
+        public Task<ModioUser> GetMe(string token) => Get<ModioUser>($"{_settings.ApiBase}/me", token);
 
         // ------------------------------------------------------------ writes (need a user token)
 
@@ -197,6 +233,16 @@ namespace MemeTaggers.Maps
             {
                 Prepare(req, token);
                 await Send(req, progress, true);
+                return Parse<T>(req);
+            }
+        }
+
+        static async Task<T> PostForm<T>(string url, WWWForm form)
+        {
+            using (var req = UnityWebRequest.Post(url, form))
+            {
+                Prepare(req, null);
+                await Send(req, null, true);
                 return Parse<T>(req);
             }
         }

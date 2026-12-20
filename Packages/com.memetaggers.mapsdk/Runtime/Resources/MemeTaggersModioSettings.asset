@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 597bf7e91380b4b42b01b01f2b16db86, type: 3}
   m_Name: MemeTaggersModioSettings
   m_EditorClassIdentifier: 
-  gameId: 2341
-  apiKey: b324bed41567108764057f52bc80e41f
-  useTestEnvironment: 1
+  gameId: 15096
+  apiKey: 3205854d1445e6aaffec0af6937cfe6f
+  useTestEnvironment: 0
   mapTag: Map
-  maxMapSizeMB: 200
+  maxMapSizeMB: 10000

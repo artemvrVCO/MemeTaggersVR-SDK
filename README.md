@@ -15,7 +15,7 @@ This is a Unity project for making custom maps for **MemeTaggers VR**. The Map S
    3. Build your map.
 5. Open **MemeTaggers Map SDK > Map Builder**. Fix any red errors, then click **Build + Upload**.
 
-To upload, you need your own mod.io access token. Create one at **https://test.mod.io/me/access**: under OAuth 2 Management, make a token with read + write access, then paste it into the Map Builder. It's saved on your PC only; never share it.
+To upload, you need your own mod.io access token. Create one at **https://mod.io/me/access**: under OAuth 2 Management, make a token with read + write access, then paste it into the Map Builder. It's saved on your PC only; never share it.
 
 The full guide (rules, components, troubleshooting) is in **Packages/com.memetaggers.mapsdk/README.md**, or in Unity under **MemeTaggers Map SDK > Read Me**.
 
